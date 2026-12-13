@@ -1,0 +1,68 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${HAMS_MYSQL_ROOT_PASSWORD:?Set HAMS_MYSQL_ROOT_PASSWORD}
+      HAMS_BENEFICIARY_DB_PASSWORD: ${HAMS_BENEFICIARY_DB_PASSWORD:?Set HAMS_BENEFICIARY_DB_PASSWORD}
+      HAMS_DISTRIBUTION_DB_PASSWORD: ${HAMS_DISTRIBUTION_DB_PASSWORD:?Set HAMS_DISTRIBUTION_DB_PASSWORD}
+    volumes:
+      - hams_mysql_data:/var/lib/mysql
+      - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - ./db/02-create-users.sh:/docker-entrypoint-initdb.d/02-create-users.sh:ro
+
+  discovery-server:
+    build: ./hams-discovery-server
+    environment:
+      SERVER_PORT: "8762"
+    ports:
+      - "127.0.0.1:18762:8762"
+  config-server:
+    build: ./hams-config-server
+    ports:
+      - "127.0.0.1:18888:8888"
+  beneficiary-service:
+    build: ./hams-beneficiary-service
+    depends_on:
+      - mysql
+      - discovery-server
+      - config-server
+    environment:
+      HAMS_CONFIG_SERVER_URL: "http://config-server:8888"
+      SPRING_APPLICATION_JSON: '{"eureka":{"client":{"service-url":{"defaultZone":"http://discovery-server:8762/eureka/"}}}}'
+      EUREKA_INSTANCE_HOSTNAME: "beneficiary-service"
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/hams_beneficiary_db"
+      SPRING_DATASOURCE_USERNAME: "hams_beneficiary"
+      SPRING_DATASOURCE_PASSWORD: "${HAMS_BENEFICIARY_DB_PASSWORD:?Set HAMS_BENEFICIARY_DB_PASSWORD}"
+    ports:
+      - "127.0.0.1:18081:8081"
+  distribution-service:
+    build: ./hams-distribution-service
+    depends_on:
+      - mysql
+      - discovery-server
+      - config-server
+      - beneficiary-service
+    environment:
+      HAMS_CONFIG_SERVER_URL: "http://config-server:8888"
+      SPRING_APPLICATION_JSON: '{"eureka":{"client":{"service-url":{"defaultZone":"http://discovery-server:8762/eureka/"}}}}'
+      EUREKA_INSTANCE_HOSTNAME: "distribution-service"
+      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/hams_distribution_db"
+      SPRING_DATASOURCE_USERNAME: "hams_distribution"
+      SPRING_DATASOURCE_PASSWORD: "${HAMS_DISTRIBUTION_DB_PASSWORD:?Set HAMS_DISTRIBUTION_DB_PASSWORD}"
+    ports:
+      - "127.0.0.1:18082:8082"
+  api-gateway:
+    build: ./hams-api-gateway
+    depends_on:
+      - discovery-server
+      - config-server
+      - beneficiary-service
+      - distribution-service
+    environment:
+      HAMS_CONFIG_SERVER_URL: "http://config-server:8888"
+      SPRING_APPLICATION_JSON: '{"eureka":{"client":{"service-url":{"defaultZone":"http://discovery-server:8762/eureka/"}}}}'
+      EUREKA_INSTANCE_HOSTNAME: "api-gateway"
+    ports:
+      - "127.0.0.1:18080:8080"
+volumes:
+  hams_mysql_data:

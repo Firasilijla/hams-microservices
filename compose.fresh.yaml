@@ -1,0 +1,20 @@
+services:
+  discovery-server:
+    ports: !override
+      - "127.0.0.1:28762:8762"
+
+  config-server:
+    ports: !override
+      - "127.0.0.1:28888:8888"
+
+  beneficiary-service:
+    ports: !override
+      - "127.0.0.1:28081:8081"
+
+  distribution-service:
+    ports: !override
+      - "127.0.0.1:28082:8082"
+
+  api-gateway:
+    ports: !override
+      - "127.0.0.1:28080:8080"
