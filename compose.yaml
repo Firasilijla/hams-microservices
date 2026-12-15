@@ -1,4 +1,4 @@
-name: hams-expansion
+name: humanitarian-aid-management-system
 x-client: &client
   HAMS_CONFIG_SERVER_URL: http://config-server:8888
   SPRING_APPLICATION_JSON: '{"eureka":{"client":{"service-url":{"defaultZone":"http://discovery-server:8762/eureka/"},"registry-fetch-interval-seconds":5}}}'
@@ -128,3 +128,4 @@ services:
     ports: ["127.0.0.1:18080:8080"]
 volumes:
   hams_mysql_data:
+    name: ${HAMS_MYSQL_VOLUME_NAME:-${COMPOSE_PROJECT_NAME}_hams_mysql_data}
