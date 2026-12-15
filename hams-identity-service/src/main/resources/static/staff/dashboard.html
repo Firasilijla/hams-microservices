@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Staff workspace | HAMS</title>
+    <link rel="stylesheet" href="/staff/portal.css">
+    <script src="/staff/portal.js" defer></script>
+</head>
+<body>
+    <header class="masthead">
+        <div class="wrap masthead-content">
+            <div>
+                <p class="brand">HAMS</p>
+                <h1>Staff workspace</h1>
+            </div>
+            <form id="sign-out-form" action="/staff/logout" method="post">
+                <button type="submit" class="secondary" disabled>Sign out</button>
+            </form>
+        </div>
+    </header>
+    <main class="wrap dashboard" id="staff-dashboard">
+        <section class="panel">
+            <h2 id="workspace-title">Your account</h2>
+            <p id="session-summary" role="status">Loading account…</p>
+            <p><a id="beneficiary-workspace" href="/staff/beneficiaries.html" hidden>Manage beneficiaries</a></p>
+            <p><a id="program-workspace" href="/staff/programs.html" hidden>Manage assistance programs</a></p>
+            <p><a id="distribution-workspace" href="/staff/distributions.html" hidden>Record and view distributions</a></p>
+            <p><a id="reporting-workspace" href="/staff/reports.html" hidden>View distribution reports</a></p>
+        </section>
+        <div class="admin-grid" id="staff-management" hidden>
+            <section class="panel">
+                <h2>Add a staff account</h2>
+                <form id="staff-form">
+                    <label>Full name<input name="fullName" maxlength="150" required></label>
+                    <label>Username<input name="username" autocomplete="off" pattern="[a-zA-Z0-9._\-]{3,60}" required></label>
+                    <label>Initial password<input name="password" type="password"
+                            autocomplete="new-password" minlength="12" maxlength="72" required></label>
+                    <label>Role
+                        <select name="role" required>
+                            <option value="REGISTRATION_OFFICER">Registration officer</option>
+                            <option value="DISTRIBUTION_OFFICER">Distribution officer</option>
+                            <option value="MONITORING_OFFICER">Monitoring officer</option>
+                            <option value="ADMIN">Administrator</option>
+                        </select>
+                    </label>
+                    <button type="submit">Create account</button>
+                </form>
+                <p id="staff-message" role="status"></p>
+            </section>
+            <section class="panel">
+                <h2>Staff directory</h2>
+                <div class="table-scroll">
+                    <table>
+                        <thead><tr><th scope="col">Name</th><th scope="col">Username</th>
+                            <th scope="col">Role</th><th scope="col">Status</th><th scope="col">Actions</th></tr></thead>
+                        <tbody id="staff-list"></tbody>
+                    </table>
+                </div>
+                <p id="directory-message" role="status">Loading staff accounts…</p>
+                <dialog id="edit-staff-dialog" aria-labelledby="edit-staff-heading">
+                    <h2 id="edit-staff-heading">Edit staff account</h2>
+                    <form id="edit-staff-form">
+                        <label>Full name<input name="fullName" maxlength="150" required></label>
+                        <label>Role
+                            <select name="role" required>
+                                <option value="REGISTRATION_OFFICER">Registration officer</option>
+                                <option value="DISTRIBUTION_OFFICER">Distribution officer</option>
+                                <option value="MONITORING_OFFICER">Monitoring officer</option>
+                                <option value="ADMIN">Administrator</option>
+                            </select>
+                        </label>
+                        <div class="staff-actions">
+                            <button type="submit">Save changes</button>
+                            <button type="button" id="cancel-staff-edit">Cancel</button>
+                        </div>
+                        <p id="edit-staff-message" role="status"></p>
+                    </form>
+                </dialog>
+            </section>
+        </div>
+    </main>
+</body>
+</html>

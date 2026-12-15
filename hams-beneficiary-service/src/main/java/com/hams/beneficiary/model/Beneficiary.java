@@ -24,6 +24,9 @@ public class Beneficiary {
     @Column(nullable = false, length = 255)
     private String address;
 
+    @Column(length = 20, insertable = false, updatable = false)
+    private String phone;
+
     @Column(name = "household_size", nullable = false)
     private int householdSize;
 
@@ -39,6 +42,16 @@ public class Beneficiary {
         this.fullName = fullName;
         this.address = address;
         this.householdSize = householdSize;
+    }
+
+    public void updateDetails(String fullName, String address, int householdSize) {
+        this.fullName = fullName;
+        this.address = address;
+        this.householdSize = householdSize;
+    }
+
+    public void archive() {
+        registrationStatus = "INACTIVE";
     }
 
     public Long getId() {

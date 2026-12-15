@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Distribution reports | HAMS</title>
+    <link rel="stylesheet" href="/staff/portal.css">
+    <script src="/staff/reports.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+    <div class="wrap masthead-content">
+        <div><p class="brand">HAMS</p><h1>Distribution reports</h1></div>
+        <a class="staff-back" href="/staff/dashboard.html">Staff workspace</a>
+    </div>
+</header>
+<main class="wrap dashboard">
+    <p><a href="#data-quality">Review data quality</a></p>
+    <div class="admin-grid">
+        <section class="panel">
+            <h2>Report filters</h2>
+            <form id="report-filters" class="distribution-form">
+                <div class="program-fields">
+                    <label>From<input type="date" name="from" required></label>
+                    <label>To<input type="date" name="to" required></label>
+                </div>
+                <label for="report-program">Program</label>
+                <select name="programId" id="report-program">
+                    <option value="">All programs</option>
+                </select>
+                <button type="submit">Run report</button>
+            </form>
+            <form id="program-lookup" class="distribution-form">
+                <label>Find a program by name or code<input name="query" maxlength="150"></label>
+                <div class="staff-actions">
+                    <button type="submit">Find programs</button>
+                    <button type="button" id="previous-report-programs" disabled>Previous</button>
+                    <button type="button" id="next-report-programs" disabled>Next</button>
+                </div>
+                <p id="report-program-message" role="status"></p>
+            </form>
+        </section>
+        <section class="panel" aria-labelledby="report-summary-title">
+            <h2 id="report-summary-title">Summary</h2>
+            <p id="report-message" role="status"></p>
+            <div id="report-results" hidden>
+                <p id="report-period"></p>
+                <p><button id="download-report-csv" type="button" disabled>Download CSV</button></p>
+                <div class="table-scroll">
+                    <table>
+                        <thead><tr><th scope="col">Metric</th><th scope="col">Count</th></tr></thead>
+                        <tbody>
+                            <tr><th scope="row">Unique beneficiaries in distribution records</th><td id="metric-beneficiaries"></td></tr>
+                            <tr><th scope="row">Unique beneficiaries who received aid</th><td id="metric-beneficiariesServed"></td></tr>
+                            <tr><th scope="row">Total distributions</th><td id="metric-distributions"></td></tr>
+                            <tr><th scope="row">Completed</th><td id="metric-completed"></td></tr>
+                            <tr><th scope="row">Pending</th><td id="metric-pending"></td></tr>
+                            <tr><th scope="row">Unsuccessful</th><td id="metric-unsuccessful"></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </div>
+    <section class="panel" id="data-quality" aria-labelledby="quality-title">
+        <h2 id="quality-title">Data quality review</h2>
+        <p>Scan the selected report dates and program for incomplete, overdue, or unsuccessful distributions.</p>
+        <div class="staff-actions">
+            <button type="button" id="scan-quality">Scan distributions</button>
+            <label for="quality-status">Issue status</label>
+            <select id="quality-status">
+                <option value="">All statuses</option>
+                <option value="OPEN">Open</option>
+                <option value="IN_REVIEW">In review</option>
+                <option value="RESOLVED">Resolved</option>
+            </select>
+        </div>
+        <p id="quality-message" role="status"></p>
+        <div class="table-scroll">
+            <table>
+                <thead><tr><th scope="col">Distribution ID</th><th scope="col">Issue</th>
+                    <th scope="col">Severity</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+                <tbody id="quality-issues"></tbody>
+            </table>
+        </div>
+        <p class="staff-actions">
+            <button type="button" id="previous-quality" disabled>Previous issues</button>
+            <button type="button" id="next-quality" disabled>Next issues</button>
+        </p>
+        <dialog id="quality-dialog" aria-labelledby="quality-review-title">
+            <form id="quality-review" class="distribution-form">
+                <h2 id="quality-review-title">Review issue</h2>
+                <p id="quality-review-context"></p>
+                <p id="quality-reviewer"></p>
+                <label for="quality-review-status">Review status</label>
+                <select id="quality-review-status" name="status">
+                    <option value="OPEN">Open</option>
+                    <option value="IN_REVIEW">In review</option>
+                    <option value="RESOLVED">Resolved</option>
+                </select>
+                <label>Follow-up notes<textarea name="notes" maxlength="500" rows="3"></textarea></label>
+                <p id="quality-review-error" role="alert"></p>
+                <div class="staff-actions">
+                    <button type="submit">Save review</button>
+                    <button type="button" id="cancel-quality-review">Cancel</button>
+                </div>
+            </form>
+        </dialog>
+    </section>
+</main>
+</body>
+</html>

@@ -1,3 +1,7 @@
+name: hams-expansion
+x-client: &client
+  HAMS_CONFIG_SERVER_URL: http://config-server:8888
+  SPRING_APPLICATION_JSON: '{"eureka":{"client":{"service-url":{"defaultZone":"http://discovery-server:8762/eureka/"},"registry-fetch-interval-seconds":5}}}'
 services:
   mysql:
     image: mysql:8.4
@@ -5,64 +9,122 @@ services:
       MYSQL_ROOT_PASSWORD: ${HAMS_MYSQL_ROOT_PASSWORD:?Set HAMS_MYSQL_ROOT_PASSWORD}
       HAMS_BENEFICIARY_DB_PASSWORD: ${HAMS_BENEFICIARY_DB_PASSWORD:?Set HAMS_BENEFICIARY_DB_PASSWORD}
       HAMS_DISTRIBUTION_DB_PASSWORD: ${HAMS_DISTRIBUTION_DB_PASSWORD:?Set HAMS_DISTRIBUTION_DB_PASSWORD}
+      HAMS_IDENTITY_DB_PASSWORD: ${HAMS_IDENTITY_DB_PASSWORD:?Set HAMS_IDENTITY_DB_PASSWORD}
+      HAMS_PROGRAM_DB_PASSWORD: ${HAMS_PROGRAM_DB_PASSWORD:?Set HAMS_PROGRAM_DB_PASSWORD}
+      HAMS_REPORTING_DB_PASSWORD: ${HAMS_REPORTING_DB_PASSWORD:?Set HAMS_REPORTING_DB_PASSWORD}
     volumes:
       - hams_mysql_data:/var/lib/mysql
       - ./db/init.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
       - ./db/02-create-users.sh:/docker-entrypoint-initdb.d/02-create-users.sh:ro
-
+    healthcheck:
+      test: ['CMD-SHELL', 'MYSQL_PWD="$$MYSQL_ROOT_PASSWORD" mysql -h 127.0.0.1 -u root -Nse "SELECT 1"']
+      interval: 5s
+      timeout: 4s
+      retries: 30
   discovery-server:
     build: ./hams-discovery-server
-    environment:
-      SERVER_PORT: "8762"
-    ports:
-      - "127.0.0.1:18762:8762"
+    ports: ["127.0.0.1:18762:8762"]
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8762"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
   config-server:
     build: ./hams-config-server
-    ports:
-      - "127.0.0.1:18888:8888"
+    ports: ["127.0.0.1:18888:8888"]
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo > /dev/tcp/127.0.0.1/8888"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
   beneficiary-service:
     build: ./hams-beneficiary-service
     depends_on:
-      - mysql
-      - discovery-server
-      - config-server
+      mysql: {condition: service_healthy}
+      discovery-server: {condition: service_healthy}
+      config-server: {condition: service_healthy}
     environment:
-      HAMS_CONFIG_SERVER_URL: "http://config-server:8888"
-      SPRING_APPLICATION_JSON: '{"eureka":{"client":{"service-url":{"defaultZone":"http://discovery-server:8762/eureka/"}}}}'
-      EUREKA_INSTANCE_HOSTNAME: "beneficiary-service"
-      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/hams_beneficiary_db"
-      SPRING_DATASOURCE_USERNAME: "hams_beneficiary"
-      SPRING_DATASOURCE_PASSWORD: "${HAMS_BENEFICIARY_DB_PASSWORD:?Set HAMS_BENEFICIARY_DB_PASSWORD}"
-    ports:
-      - "127.0.0.1:18081:8081"
+      <<: *client
+      EUREKA_INSTANCE_HOSTNAME: beneficiary-service
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/hams_beneficiary_db
+      SPRING_DATASOURCE_USERNAME: hams_beneficiary
+      SPRING_DATASOURCE_PASSWORD: ${HAMS_BENEFICIARY_DB_PASSWORD:?Set HAMS_BENEFICIARY_DB_PASSWORD}
+      HAMS_BENEFICIARY_SERVICE_TOKEN: ${HAMS_BENEFICIARY_SERVICE_TOKEN:?Set HAMS_BENEFICIARY_SERVICE_TOKEN}
+      HAMS_DISTRIBUTION_SERVICE_TOKEN: ${HAMS_DISTRIBUTION_SERVICE_TOKEN:?Set HAMS_DISTRIBUTION_SERVICE_TOKEN}
+    ports: ["127.0.0.1:18081:8081"]
   distribution-service:
     build: ./hams-distribution-service
     depends_on:
-      - mysql
-      - discovery-server
-      - config-server
-      - beneficiary-service
+      mysql: {condition: service_healthy}
+      discovery-server: {condition: service_healthy}
+      config-server: {condition: service_healthy}
     environment:
-      HAMS_CONFIG_SERVER_URL: "http://config-server:8888"
-      SPRING_APPLICATION_JSON: '{"eureka":{"client":{"service-url":{"defaultZone":"http://discovery-server:8762/eureka/"}}}}'
-      EUREKA_INSTANCE_HOSTNAME: "distribution-service"
-      SPRING_DATASOURCE_URL: "jdbc:mysql://mysql:3306/hams_distribution_db"
-      SPRING_DATASOURCE_USERNAME: "hams_distribution"
-      SPRING_DATASOURCE_PASSWORD: "${HAMS_DISTRIBUTION_DB_PASSWORD:?Set HAMS_DISTRIBUTION_DB_PASSWORD}"
-    ports:
-      - "127.0.0.1:18082:8082"
+      <<: *client
+      EUREKA_INSTANCE_HOSTNAME: distribution-service
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/hams_distribution_db
+      SPRING_DATASOURCE_USERNAME: hams_distribution
+      SPRING_DATASOURCE_PASSWORD: ${HAMS_DISTRIBUTION_DB_PASSWORD:?Set HAMS_DISTRIBUTION_DB_PASSWORD}
+      HAMS_DISTRIBUTION_SERVICE_TOKEN: ${HAMS_DISTRIBUTION_SERVICE_TOKEN:?Set HAMS_DISTRIBUTION_SERVICE_TOKEN}
+      HAMS_DISTRIBUTION_STAFF_TOKEN: ${HAMS_DISTRIBUTION_STAFF_TOKEN:?Set HAMS_DISTRIBUTION_STAFF_TOKEN}
+      HAMS_REPORTING_SERVICE_TOKEN: ${HAMS_REPORTING_SERVICE_TOKEN:?Set HAMS_REPORTING_SERVICE_TOKEN}
+    ports: ["127.0.0.1:18082:8082"]
+  identity-service:
+    build: ./hams-identity-service
+    depends_on:
+      mysql: {condition: service_healthy}
+      discovery-server: {condition: service_healthy}
+      config-server: {condition: service_healthy}
+    environment:
+      <<: *client
+      EUREKA_INSTANCE_HOSTNAME: identity-service
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/hams_identity_db
+      SPRING_DATASOURCE_USERNAME: hams_identity
+      SPRING_DATASOURCE_PASSWORD: ${HAMS_IDENTITY_DB_PASSWORD:?Set HAMS_IDENTITY_DB_PASSWORD}
+      HAMS_BENEFICIARY_SERVICE_TOKEN: ${HAMS_BENEFICIARY_SERVICE_TOKEN:?Set HAMS_BENEFICIARY_SERVICE_TOKEN}
+      HAMS_DISTRIBUTION_STAFF_TOKEN: ${HAMS_DISTRIBUTION_STAFF_TOKEN:?Set HAMS_DISTRIBUTION_STAFF_TOKEN}
+      HAMS_PROGRAM_SERVICE_TOKEN: ${HAMS_PROGRAM_SERVICE_TOKEN:?Set HAMS_PROGRAM_SERVICE_TOKEN}
+      HAMS_REPORTING_SERVICE_TOKEN: ${HAMS_REPORTING_SERVICE_TOKEN:?Set HAMS_REPORTING_SERVICE_TOKEN}
+      HAMS_BOOTSTRAP_ADMIN_PASSWORD: ${HAMS_BOOTSTRAP_ADMIN_PASSWORD:?Set HAMS_BOOTSTRAP_ADMIN_PASSWORD}
+      HAMS_BENEFICIARY_BASE_URL: http://beneficiary-service:8081
+      HAMS_DISTRIBUTION_BASE_URL: http://distribution-service:8082
+      HAMS_PROGRAM_BASE_URL: http://program-service:8084
+      HAMS_REPORTING_BASE_URL: http://reporting-service:8085
+  program-service:
+    build: ./hams-program-service
+    depends_on:
+      mysql: {condition: service_healthy}
+      discovery-server: {condition: service_healthy}
+      config-server: {condition: service_healthy}
+    environment:
+      <<: *client
+      EUREKA_INSTANCE_HOSTNAME: program-service
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/hams_program_db
+      SPRING_DATASOURCE_USERNAME: hams_program
+      SPRING_DATASOURCE_PASSWORD: ${HAMS_PROGRAM_DB_PASSWORD:?Set HAMS_PROGRAM_DB_PASSWORD}
+      HAMS_PROGRAM_SERVICE_TOKEN: ${HAMS_PROGRAM_SERVICE_TOKEN:?Set HAMS_PROGRAM_SERVICE_TOKEN}
+      HAMS_DISTRIBUTION_SERVICE_TOKEN: ${HAMS_DISTRIBUTION_SERVICE_TOKEN:?Set HAMS_DISTRIBUTION_SERVICE_TOKEN}
+  reporting-service:
+    build: ./hams-reporting-service
+    depends_on:
+      mysql: {condition: service_healthy}
+      discovery-server: {condition: service_healthy}
+      config-server: {condition: service_healthy}
+    environment:
+      <<: *client
+      EUREKA_INSTANCE_HOSTNAME: reporting-service
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/hams_reporting_db
+      SPRING_DATASOURCE_USERNAME: hams_reporting
+      SPRING_DATASOURCE_PASSWORD: ${HAMS_REPORTING_DB_PASSWORD:?Set HAMS_REPORTING_DB_PASSWORD}
+      HAMS_REPORTING_SERVICE_TOKEN: ${HAMS_REPORTING_SERVICE_TOKEN:?Set HAMS_REPORTING_SERVICE_TOKEN}
   api-gateway:
     build: ./hams-api-gateway
     depends_on:
-      - discovery-server
-      - config-server
-      - beneficiary-service
-      - distribution-service
+      config-server: {condition: service_healthy}
+      discovery-server: {condition: service_healthy}
+      identity-service: {condition: service_started}
     environment:
-      HAMS_CONFIG_SERVER_URL: "http://config-server:8888"
-      SPRING_APPLICATION_JSON: '{"eureka":{"client":{"service-url":{"defaultZone":"http://discovery-server:8762/eureka/"}}}}'
-      EUREKA_INSTANCE_HOSTNAME: "api-gateway"
-    ports:
-      - "127.0.0.1:18080:8080"
+      <<: *client
+      EUREKA_INSTANCE_HOSTNAME: api-gateway
+    ports: ["127.0.0.1:18080:8080"]
 volumes:
   hams_mysql_data:

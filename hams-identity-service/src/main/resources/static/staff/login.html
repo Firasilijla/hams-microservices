@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Staff sign in | HAMS</title>
+    <link rel="stylesheet" href="/staff/portal.css">
+    <script src="/staff/portal.js" defer></script>
+</head>
+<body>
+    <main class="login-layout">
+        <div class="login-brand">
+            <p class="brand">HAMS</p>
+            <h1>Humanitarian Aid Management System</h1>
+            <p>Staff access for aid registration, distribution, and reporting.</p>
+        </div>
+        <section class="panel login-panel" aria-labelledby="signin">
+            <h2 id="signin">Staff sign in</h2>
+            <p id="login-message" role="status"></p>
+            <form id="sign-in-form" action="/staff/login" method="post">
+                <label>Username<input name="username" autocomplete="username" maxlength="60" required></label>
+                <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+                <button disabled type="submit">Sign in</button>
+            </form>
+        </section>
+    </main>
+</body>
+</html>

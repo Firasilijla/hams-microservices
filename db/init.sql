@@ -117,6 +117,7 @@ CREATE TABLE assistance_programs (
     end_date DATE,
     budget DECIMAL(14,2),
     status VARCHAR(30) NOT NULL DEFAULT 'PLANNED',
+    archived BOOLEAN NOT NULL DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
@@ -290,6 +291,7 @@ CREATE TABLE data_quality_issues (
     resolution_notes TEXT,
 
     INDEX idx_quality_status (status),
+    UNIQUE KEY uq_quality_source_issue (source_service, source_record_id, issue_type),
     INDEX idx_quality_service (source_service),
     INDEX idx_quality_severity (severity),
 
@@ -508,3 +510,22 @@ SHOW TABLES;
 SELECT * FROM report_summaries;
 SELECT * FROM data_quality_issues;
 SELECT * FROM report_exports;
+
+
+
+
+CREATE DATABASE IF NOT EXISTS hams_identity_db
+    CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+USE hams_identity_db;
+
+CREATE TABLE IF NOT EXISTS staff_accounts (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(60) NOT NULL UNIQUE,
+    full_name VARCHAR(150) NOT NULL,
+    password_hash VARCHAR(255) NOT NULL,
+    role VARCHAR(32) NOT NULL,
+    enabled BOOLEAN NOT NULL DEFAULT TRUE
+);
+
+-- HamsLocal!8vR3mT26

@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Aid distributions | HAMS</title>
+    <link rel="stylesheet" href="/staff/portal.css">
+    <script src="/staff/distributions.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+    <div class="wrap masthead-content">
+        <div><p class="brand">HAMS</p><h1>Aid distributions</h1></div>
+        <a class="staff-back" href="/staff/dashboard.html">Staff workspace</a>
+    </div>
+</header>
+<main class="wrap dashboard">
+    <p><a href="#distribution-lists">Plan a distribution list</a></p>
+    <div class="admin-grid">
+        <section class="panel">
+            <h2>Record a distribution</h2>
+            <form id="distribution-program-search">
+                <label>Find a program by name or code<input name="query" maxlength="150"></label>
+                <button type="submit">Find programs</button>
+            </form>
+            <p id="distribution-program-message" role="status"></p>
+            <form id="staff-distribution-form" class="distribution-form">
+                <label>Program<select name="programId" required><option value="">Select a program</option></select></label>
+                <label>Assistance type<input name="assistanceType" readonly></label>
+                <label>Distribution code<input name="distributionCode" maxlength="30" required></label>
+                <label>Beneficiary ID<input name="beneficiaryId" type="number" min="1"
+                        max="9007199254740991" step="1" required></label>
+                <div class="program-fields">
+                    <label>Quantity<input name="quantity" type="number" min="0.01" max="99999999.99"
+                            step="0.01" value="1" required></label>
+                    <label>Unit (optional)<input name="unit" maxlength="50"></label>
+                </div>
+                <label>Distribution date<input name="distributionDate" type="date" required></label>
+                <button type="submit" disabled>Save distribution</button>
+                <p id="distribution-form-message" role="status"></p>
+            </form>
+        </section>
+        <section class="panel">
+            <h2>Beneficiary assistance history</h2>
+            <form id="distribution-history">
+                <label>Beneficiary ID<input name="beneficiaryId" type="number" min="1"
+                        max="9007199254740991" step="1" required></label>
+                <button type="submit">View history</button>
+            </form>
+            <p id="distribution-history-message" role="status"></p>
+            <div class="table-scroll">
+                <table>
+                    <thead><tr><th scope="col">Code</th><th scope="col">Program ID</th>
+                        <th scope="col">Date</th><th scope="col">Quantity</th><th scope="col">Status</th>
+                        <th scope="col">Actions</th></tr></thead>
+                    <tbody id="distribution-history-results"></tbody>
+                </table>
+                <dialog id="distribution-status-dialog" aria-labelledby="distribution-status-title">
+                    <form id="distribution-status-form">
+                        <h2 id="distribution-status-title">Edit distribution status</h2>
+                        <label for="distribution-new-status">Status</label>
+                            <select id="distribution-new-status" name="status" required>
+                                <option value="PENDING">Pending</option>
+                                <option value="COMPLETED">Completed</option>
+                                <option value="UNSUCCESSFUL">Unsuccessful</option>
+                            </select>
+                        <p id="distribution-status-message" role="status"></p>
+                        <button type="submit">Save status</button>
+                        <button type="button" id="cancel-distribution-status">Cancel</button>
+                    </form>
+                </dialog>
+            </div>
+            <p class="staff-actions">
+                <button id="previous-distributions" type="button" disabled>Previous</button>
+                <button id="next-distributions" type="button" disabled>Next</button>
+            </p>
+        </section>
+    </div>
+    <section class="panel" id="distribution-lists">
+        <h2>Distribution lists</h2>
+        <form id="distribution-list-form" class="distribution-form">
+            <div class="program-fields">
+                <label>List code<input name="listCode" maxlength="30" required></label>
+                <label>List name<input name="listName" maxlength="150" required></label>
+                <label>List program<select name="programId" required>
+                    <option value="">Select a program</option>
+                </select></label>
+                <label>Planned date<input name="plannedDate" type="date" required></label>
+            </div>
+            <label>Location (optional)<input name="location" maxlength="255"></label>
+            <fieldset>
+                <legend>Beneficiaries</legend>
+                <label>Beneficiary ID for list<input name="memberId" type="number" min="1"
+                        max="9007199254740991" step="1"></label>
+                <button type="button" id="add-distribution-list-member">Add beneficiary</button>
+                <ul id="distribution-list-members"></ul>
+            </fieldset>
+            <button type="submit" disabled>Save list</button>
+            <p id="distribution-list-message" role="status"></p>
+        </form>
+        <h3>Recent lists</h3>
+        <label>Saved list<select id="recent-distribution-lists">
+            <option value="">Select a saved list</option>
+        </select></label>
+        <p id="distribution-list-details" role="status"></p>
+        <ul id="saved-distribution-list-members"></ul>
+        <p id="eligibility-message" role="status"></p>
+        <button id="approve-distribution-list" type="button" hidden>Approve list</button>
+        <dialog id="list-delivery-dialog" aria-labelledby="list-delivery-title">
+            <form id="list-delivery-form" class="distribution-form">
+                <h2 id="list-delivery-title">Record delivery</h2>
+                <p id="list-delivery-beneficiary"></p>
+                <label>Delivered quantity<input name="quantity" type="number" min="0.01" max="99999999.99"
+                        step="0.01" value="1" required></label>
+                <label>Delivery unit (optional)<input name="unit" maxlength="50"></label>
+                <label>Actual delivery date<input name="date" type="date" required></label>
+                <p id="list-delivery-error" role="alert"></p>
+                <div class="staff-actions">
+                    <button type="submit">Save delivery</button>
+                    <button id="cancel-list-delivery" type="button">Cancel</button>
+                </div>
+            </form>
+        </dialog>
+    </section>
+</main>
+</body>
+</html>

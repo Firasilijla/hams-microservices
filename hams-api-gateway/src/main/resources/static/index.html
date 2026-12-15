@@ -11,111 +11,88 @@
     <header class="masthead">
         <div class="container">
             <h1>Humanitarian Aid Management System</h1>
-            <p>Register beneficiaries, record aid distributions, and find saved records.</p>
+            <p>Register beneficiaries, record aid, and look up saved records.</p>
         </div>
     </header>
 
     <main class="container">
-        <nav class="function-menu" aria-label="HAMS functions">
-            <a href="#register-beneficiary" aria-current="location">
-                Register Beneficiary
-            </a>
-            <a href="#record-distribution">Record Distribution</a>
-            <a href="#find-record">Find by ID</a>
-        </nav>
-
-        <section id="register-beneficiary" class="panel function-panel"
-                 aria-labelledby="beneficiary-heading">
-            <h2 id="beneficiary-heading">Register a beneficiary</h2>
-
-            <form id="beneficiary-form">
-                <div class="fields">
+        <div class="forms">
+            <section class="panel" aria-labelledby="beneficiary-heading">
+                <h2 id="beneficiary-heading">Register a beneficiary</h2>
+                <form id="beneficiary-form">
                     <label>
                         Beneficiary code
                         <input name="beneficiaryCode" maxlength="30"
-                               placeholder="BEN-UI-001" required>
+                               placeholder="BEN-VIDEO-001" required>
                     </label>
-
                     <label>
                         Full name
                         <input name="fullName" maxlength="150" required>
                     </label>
-
                     <label>
                         Address
                         <input name="address" maxlength="255" required>
                     </label>
-
                     <label>
                         Household size
-                        <input name="householdSize" type="number" min="1"
-                               max="2147483647" step="1" value="1" required>
+                        <input name="householdSize" type="number"
+                               min="1" step="1" value="1" required>
                     </label>
-                </div>
+                    <button type="submit">Save beneficiary</button>
+                </form>
+            </section>
 
-                <button type="submit">Save beneficiary</button>
-            </form>
-        </section>
-
-        <section id="record-distribution" class="panel function-panel"
-                 aria-labelledby="distribution-heading" hidden>
-            <h2 id="distribution-heading">Record a distribution</h2>
-
-            <form id="distribution-form">
-                <div class="fields">
+            <section class="panel" aria-labelledby="distribution-heading">
+                <h2 id="distribution-heading">Record a distribution</h2>
+                <form id="distribution-form">
                     <label>
                         Distribution code
                         <input name="distributionCode" maxlength="30"
-                               placeholder="DST-UI-001" required>
+                               placeholder="DST-UI-VIDEO-001" required>
                     </label>
-
-                    <label>
-                        Beneficiary ID
-                        <input name="beneficiaryId" type="number"
-                               min="1" max="9007199254740991" step="1" required>
-                    </label>
-
-                    <label>
-                        Program ID
-                        <input name="programId" type="number"
-                               min="1" max="9007199254740991" step="1"
-                               value="1" required>
-                    </label>
-
+                    <div class="pair">
+                        <label>
+                            Beneficiary ID
+                            <input name="beneficiaryId" type="number"
+                                   min="1" step="1" required>
+                        </label>
+                        <label>
+                            Program ID
+                            <input name="programId" type="number"
+                                   min="1" step="1" value="1" required>
+                        </label>
+                    </div>
                     <label>
                         Assistance type
                         <input name="assistanceType" maxlength="100"
                                value="FOOD" required>
                     </label>
-
-                    <label>
-                        Quantity
-                        <input name="quantity" type="number"
-                               min="0.01" max="99999999.99" step="0.01"
-                               value="1" required>
-                    </label>
-
-                    <label>
-                        Unit (optional)
-                        <input name="unit" maxlength="50" value="FOOD_PACKAGE">
-                    </label>
-
+                    <div class="pair">
+                        <label>
+                            Quantity
+                            <input name="quantity" type="number"
+                                   min="0.01" max="99999999.99"
+                                   step="0.01" value="1" required>
+                        </label>
+                        <label>
+                            Unit (optional)
+                            <input name="unit" maxlength="50"
+                                   value="FOOD_PACKAGE">
+                        </label>
+                    </div>
                     <label>
                         Distribution date
                         <input name="distributionDate" type="date" required>
                     </label>
-                </div>
+                    <button type="submit">Save distribution</button>
+                </form>
+            </section>
+        </div>
 
-                <button type="submit">Save distribution</button>
-            </form>
-        </section>
-
-        <section id="find-record" class="panel function-panel"
-                 aria-labelledby="lookup-heading" hidden>
+        <section class="panel lookup" aria-labelledby="lookup-heading">
             <h2 id="lookup-heading">Find a record by ID</h2>
-
             <form id="lookup-form">
-                <div class="fields">
+                <div class="pair">
                     <label>
                         Record type
                         <select name="recordType">
@@ -123,23 +100,18 @@
                             <option value="distributions">Distribution</option>
                         </select>
                     </label>
-
                     <label>
                         Record ID
-                        <input name="id" type="number"
-                               min="1" max="9007199254740991" step="1" required>
+                        <input name="id" type="number" min="1" step="1" required>
                     </label>
                 </div>
-
                 <button type="submit">Find record</button>
             </form>
         </section>
 
         <section id="result" class="panel result" aria-labelledby="result-heading">
             <h2 id="result-heading">API response</h2>
-            <p id="message" role="status" aria-atomic="true">
-                Submit a form to see the result.
-            </p>
+            <p id="message" role="status">Submit a form to see the result.</p>
             <dl id="record" hidden></dl>
             <details id="raw-response" hidden>
                 <summary>View response JSON</summary>

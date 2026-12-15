@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Beneficiary registration | HAMS</title>
+    <link rel="stylesheet" href="/staff/portal.css">
+    <script src="/staff/beneficiaries.js" defer></script>
+</head>
+<body>
+    <header class="masthead">
+        <div class="wrap masthead-content">
+            <div><p class="brand">HAMS</p><h1>Beneficiary registration</h1></div>
+            <a href="/staff/dashboard.html" style="color: white">Staff workspace</a>
+        </div>
+    </header>
+    <main class="wrap dashboard">
+        <div class="admin-grid">
+            <section class="panel">
+                <h2 id="editor-title">Register a beneficiary</h2>
+                <form id="beneficiary-editor">
+                    <label>Beneficiary code<input name="beneficiaryCode" maxlength="30" required></label>
+                    <label>Full name<input name="fullName" maxlength="150" required></label>
+                    <label>Address<input name="address" maxlength="255" required></label>
+                    <label>Household size<input name="householdSize" type="number" min="1" max="2147483647" value="1" required></label>
+                    <button type="submit" disabled>Save beneficiary</button>
+                    <button type="button" id="cancel-edit" hidden>Cancel edit</button>
+                </form>
+                <p id="editor-message" role="status"></p>
+            </section>
+            <section class="panel">
+                <h2>Find beneficiaries</h2>
+                <form id="beneficiary-search">
+                    <label>Name, code, or phone<input name="query" maxlength="150"></label>
+                    <button type="submit">Search</button>
+                </form>
+                <p id="search-message" role="status"></p>
+                <div class="table-scroll">
+                    <table>
+                        <thead><tr><th scope="col">Code</th><th scope="col">Name</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+                        <tbody id="beneficiary-results"></tbody>
+                    </table>
+                </div>
+                <p><button id="previous-page" type="button" disabled>Previous</button>
+                    <button id="next-page" type="button" disabled>Next</button></p>
+            </section>
+        </div>
+    </main>
+</body>
+</html>
